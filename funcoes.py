@@ -17,7 +17,7 @@ def validar_cpf(numero):
         lista_digitos.append(int(digito))
 
     # checa se os dígitos são todos iguais
-    if sum(lista_digitos) == (lista_digitos[0]*11):
+    if numero == numero[0]*11:
         return False
 
     soma_1 = 0
@@ -63,14 +63,39 @@ def validar_cpf(numero):
         return False
 # Eu tirei um print que tu tava usando de teste aqui rosa
 
-def descobrir_cor(texto):
+def separar_numeros(texto):
     numeros = []
-    
+    numeros_original = []
+    digitos = ""
+    digitos_original = []
+
+    def fechar_numero(digitos, digitos_original):
+        if len(digitos_original) > 1:
+            for i in range(len(digitos_original)):
+                numeros.pop()
+                numeros_original.pop()
+            numeros.append(digitos)
+            numeros_original.append(" ".join(digitos_original))
+
     for palavra in texto.split():
-        # retirando coisas que não são dígitos
         palavra_sem_simbolos = re.sub(r"\D", "", palavra)
-        if len(palavra_sem_simbolos) > 0:
-           numeros.append(palavra_sem_simbolos)
+        if len(palavra_sem_simbolos) > 0 and "/" not in palavra:
+            numeros.append(palavra_sem_simbolos)
+            numeros_original.append(palavra)
+            digitos += palavra_sem_simbolos
+            digitos_original.append(palavra)
+        else:
+            fechar_numero(digitos, digitos_original)
+            digitos = ""
+            digitos_original = []
+
+    fechar_numero(digitos, digitos_original)
+    return numeros, numeros_original
+
+
+
+def descobrir_cor(texto):
+    numeros, numeros_original = separar_numeros(texto)
 
     converter_minusculo = texto.lower()
 
@@ -98,15 +123,8 @@ def descobrir_cor(texto):
 def criar(prompts):
     texto = input("Digite seu prompt: ")
     cor = descobrir_cor(texto)
-    numeros = []
-    numeros_original = []
-        
-    for palavra in texto.split():
-        # retirando coisas que não são dígitos
-        palavra_sem_simbolos = re.sub(r"\D", "", palavra)
-        if len(palavra_sem_simbolos) > 0:
-            numeros.append(palavra_sem_simbolos)
-            numeros_original.append(palavra)
+    numeros, numeros_original = separar_numeros(texto)
+
     for id, numero in enumerate(numeros):
         if validar_cpf(numero):
             texto = texto.replace(numeros_original[id], "[CPF]")
@@ -131,8 +149,7 @@ def atualizar(prompts):
     listar(prompts)
     if len(prompts) == 0:
        return
-    numeros = []
-    numeros_original = []
+    
     try:
         print("Atenção! Adicionar um valor invalido irá retornar ao menu principal sem atualizar nenhum prompt.")
         n = int(input("Qual número do prompt que deseja mudar? "))
@@ -144,12 +161,7 @@ def atualizar(prompts):
         return
     texto = input("Digite seu novo prompt: ")
     cor = descobrir_cor(texto)
-    for palavra in texto.split():
-    # retirando coisas que não são dígitos
-        palavra_sem_simbolos = re.sub(r"\D", "", palavra)
-        if len(palavra_sem_simbolos) > 0:
-            numeros.append(palavra_sem_simbolos)
-            numeros_original.append(palavra)
+    numeros, numeros_original = separar_numeros(texto)
     for id, numero in enumerate(numeros):
         if validar_cpf(numero):
             texto = texto.replace(numeros_original[id], "[CPF]")

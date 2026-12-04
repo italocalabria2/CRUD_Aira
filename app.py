@@ -22,6 +22,9 @@ while True:
     except ValueError:
         print("Entrada inválida. Por favor, digite um número.")
         continue
+    except:
+        print("Erro desconhecido, tente novamente.")
+        continue
 
     if op == 1:
         f.criar(prompts)
