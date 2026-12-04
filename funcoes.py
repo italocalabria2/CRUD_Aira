@@ -120,22 +120,29 @@ def descobrir_cor(texto):
     return cor
 
 
-def criar(prompts):
-    texto = input("Digite seu prompt: ")
-    cor = descobrir_cor(texto)
+def mascarar(texto):
     numeros, numeros_original = separar_numeros(texto)
-
     for id, numero in enumerate(numeros):
         if validar_cpf(numero):
             texto = texto.replace(numeros_original[id], "[CPF]")
-    prompts.append((texto, cor))
+    return texto
+
+
+def mensagem(cor):
     if cor == "vermelho":
-        resposta = "Vermelho = PERIGO! Alta probabilidade de vazamento de dados sensíveis."
+        return "Vermelho = PERIGO! Alta probabilidade de vazamento de dados sensíveis."
     elif cor == "amarelo":
-        resposta = "Amarelo = ATENÇÃO! O texto pode conter alguma informação sensível."
-    elif cor == "verde":
-        resposta = "Verde = TUDO CERTO! Pode mandar o prompt na IA de sua escolha."
-    print("Resultado da avaliação: ", resposta)
+        return "Amarelo = ATENÇÃO! O texto pode conter alguma informação sensível."
+    else:
+        return "Verde = TUDO CERTO! Pode mandar o prompt na IA de sua escolha."
+
+
+def criar(prompts):
+    texto = input("Digite seu prompt: ")
+    cor = descobrir_cor(texto)
+    texto = mascarar(texto)
+    prompts.append((texto, cor))
+    print("Resultado da avaliação: ", mensagem(cor))
 
 
 def listar(prompts):
@@ -161,18 +168,9 @@ def atualizar(prompts):
         return
     texto = input("Digite seu novo prompt: ")
     cor = descobrir_cor(texto)
-    numeros, numeros_original = separar_numeros(texto)
-    for id, numero in enumerate(numeros):
-        if validar_cpf(numero):
-            texto = texto.replace(numeros_original[id], "[CPF]")
+    texto = mascarar(texto)
     prompts[n - 1] = (texto, cor)
-    if cor == "vermelho":
-        resposta = "Vermelho = PERIGO! Alta probabilidade de vazamento de dados sensíveis."
-    elif cor == "amarelo":
-        resposta = "Amarelo = ATENÇÃO! O texto pode conter alguma informação sensível."
-    elif cor == "verde":
-        resposta = "Verde = TUDO CERTO! Pode mandar o prompt na IA de sua escolha."
-    print("Atualizado! Resultado: ", resposta)
+    print("Atualizado! Resultado: ", mensagem(cor))
 
 
 def deletar(prompts):
@@ -189,11 +187,7 @@ def deletar(prompts):
     if n < 1 or n > len(prompts):
         print("Número invalido")
         return
-    if len(prompts) == 1:
-        prompts.pop(n - 1)
-        prompts = []
-    else:
-        prompts.pop(n - 1)
+    prompts.pop(n - 1)
     print("Apagado!")
 
 

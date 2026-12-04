@@ -8,7 +8,7 @@ while True:
     print()
     print("MENU PRINCIPAL")
     print("---------------------------------")
-    print("1 - Testar um novo prompt.")
+    print("1 - Inserir um novo prompt.")
     print("2 - Listar seus prompts.")
     print("3 - Atualizar um prompt.")
     print("4 - Deletar um prompt.")
