@@ -34,13 +34,12 @@ Os prompts ficam em uma lista em memória. Cada item é uma tupla `(texto, cor)`
 | 7 | **Recuperar** | Substitui os prompts em memória pelos do arquivo. |
 | 0 | **Sair** | Encerra o programa. |
 
-Backup e recuperação pedem confirmação (`S`/`N`). Entradas inválidas voltam ao menu sem encerrar o programa.
 
 ## Como a cor é definida
 
 A função `descobrir_cor` começa em verde e sobe o nível conforme o conteúdo:
 
-- **Amarelo:** termos como `rua`, `avenida`, `bairro`, `@`, `bomba`, `hackear`, ou qualquer número com 8 dígitos ou mais.
+- **Amarelo:** termos como `rua`, `avenida`, `bairro`, `bomba`, `hackear`, ou que possua `@` ou qualquer número com 8 dígitos ou mais.
 - **Vermelho:** termos como `cpf`, `senha`, `cartão`, um CPF válido ou um número de 16 dígitos (cartão).
 
 O CPF é validado pelos dígitos verificadores. Sequências de dígitos iguais, como `111.111.111-11`, são rejeitadas.
