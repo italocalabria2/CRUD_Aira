@@ -1,7 +1,7 @@
 import re
 
 palavras = {
-    "amarelo": ["rua ", "avenida", "bairro", "@", "bomba", "hackear"],
+    "amarelo": ["rua", "avenida", "bairro", "bomba", "hackear"],
     "vermelho": ["cpf", "senha", "cartao", "cartão"]
 }
 
@@ -96,21 +96,25 @@ def separar_numeros(texto):
 
 def descobrir_cor(texto):
     numeros, numeros_original = separar_numeros(texto)
-
-    converter_minusculo = texto.lower()
+    palavras_minusculo = []
+    for palavra in texto.lower().split():
+        palavras_minusculo.append(re.sub("\W", "", palavra))
 
     cor = "verde"
 
-    for palavra in palavras["amarelo"]:
-        if palavra in converter_minusculo:
-            cor = "amarelo"
+    for palavra_prompt in palavras_minusculo:
+        for palavra in palavras["amarelo"]:
+            if palavra_prompt.startswith(palavra):
+                cor = "amarelo"
+    if '@' in texto:
+        cor = "amarelo"
     for numero in numeros:
         if len(numero) >= 8:
             cor = "amarelo"
-
-    for palavra in palavras["vermelho"]:
-        if palavra in converter_minusculo:
-            cor = "vermelho"
+    for palavra_prompt in palavras_minusculo:    
+        for palavra in palavras["vermelho"]:
+            if palavra_prompt.startswith(palavra):
+                cor = "vermelho"
     for numero in numeros:
         if validar_cpf(numero):   #eu mexi aqui rosa
             cor = "vermelho"
@@ -125,6 +129,8 @@ def mascarar(texto):
     for id, numero in enumerate(numeros):
         if validar_cpf(numero):
             texto = texto.replace(numeros_original[id], "[CPF]")
+        if len(numero) == 16:
+            texto = texto.replace(numeros_original[id], "[CARTÃO]")
     return texto
 
 
@@ -139,6 +145,8 @@ def mensagem(cor):
 
 def criar(prompts):
     texto = input("Digite seu prompt: ")
+    if texto == "":
+        return
     cor = descobrir_cor(texto)
     texto = mascarar(texto)
     prompts.append((texto, cor))
@@ -167,6 +175,8 @@ def atualizar(prompts):
         print("Número invalido")
         return
     texto = input("Digite seu novo prompt: ")
+    if texto == "":
+        return
     cor = descobrir_cor(texto)
     texto = mascarar(texto)
     prompts[n - 1] = (texto, cor)
@@ -212,7 +222,7 @@ def salvar_backup(prompts):
     nao_aceito = True
     while nao_aceito:   
         print("Atenção! Esta operação irá remover todos os prompts do arquivo e substituí-los pelos prompts da memória.")
-        cont = input("Deseja continuar com esta operação? S/N\n")
+        cont = input("Deseja continuar com esta operação? S/N\n").upper()
         if cont == "S":
             nao_aceito = False
         elif cont == "N":
@@ -231,7 +241,7 @@ def recuperar_backup(prompts):
     nao_aceito = True
     while nao_aceito:   
         print("Atenção! Esta operação irá remover todos os prompts da memória e substituí-los pelos prompts do arquivo.")
-        cont = input("Deseja continuar com esta operação? S/N\n")
+        cont = input("Deseja continuar com esta operação? S/N\n").upper()
         if cont == "S":
             nao_aceito = False
         elif cont == "N":
@@ -250,7 +260,7 @@ def recuperar_backup(prompts):
         linha = linha.rstrip('\n')
         if linha == '':
             continue
-        termos = linha.split("**")
+        termos = linha.rsplit("**", 1)
         prompt = (termos[0], termos[1])
         prompts_backup.append(prompt)
     print("Prompts importados com sucesso!")
